@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.pcapng
+results/server_status.json
+results/ui_server_log.txt
