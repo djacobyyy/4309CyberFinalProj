@@ -1,0 +1,27 @@
+{
+  "n_samples": 500,
+  "n_features": 122,
+  "ckks_params": {
+    "poly_modulus_degree": 8192,
+    "coeff_mod_bit_sizes": [
+      60,
+      40,
+      40,
+      60
+    ],
+    "global_scale_bits": 40
+  },
+  "agreement_enc_vs_plain": 1.0,
+  "max_abs_logit_error": 4.175658446570196e-06,
+  "mean_abs_logit_error": 1.7232704884100336e-06,
+  "accuracy_encrypted": 0.746,
+  "accuracy_plain_same_samples": 0.746,
+  "avg_encrypt_s": 0.008033274195156991,
+  "avg_server_compute_s": 0.035325234392657875,
+  "avg_decrypt_s": 0.0018740700054913758,
+  "ciphertext_bytes_request_avg": 334283.268,
+  "ciphertext_bytes_response_avg": 235359.878,
+  "public_context_bytes": 35479755,
+  "plaintext_vector_bytes_float64": 976,
+  "expansion_factor_request": 342.5033483606557
+}
