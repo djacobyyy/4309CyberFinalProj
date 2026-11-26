@@ -1,13 +1,16 @@
 """Minimal TCP server. Protocol: every message = 8-byte big-endian length + payload.
 1st message: serialized public context (no secret key). Then loop: encrypted vector -> encrypted score.
 A zero-length message ends the session."""
+import json
+import os
 import socket
 import struct
+import time
 import numpy as np
-from data import MODELS
+from data import MODELS, ROOT
 from he_inference import Server
 
-HOST, PORT = "127.0.0.1", 5555
+HOST, PORT = "127.0.0.1", int(os.environ.get("HE_IDS_PORT", 5555))  # env override is for tests
 
 
 def recv_exact(conn, n):
@@ -29,6 +32,15 @@ def send_msg(conn, data):
     conn.sendall(struct.pack(">Q", len(data)) + data)
 
 
+STATUS_PATH = ROOT / "results" / "server_status.json"
+
+
+def write_status(**fields):
+    """Tiny status file for the UI. Contains only non-secret facts about what this server holds."""
+    STATUS_PATH.parent.mkdir(exist_ok=True)
+    STATUS_PATH.write_text(json.dumps({"server_pid": os.getpid(), "updated_at": time.time(), **fields}, indent=2))
+
+
 def main():
     w = np.load(MODELS / "weights.npy")
     b = float(np.load(MODELS / "bias.npy")[0])
@@ -37,12 +49,17 @@ def main():
         s.bind((HOST, PORT))
         s.listen(1)
         print(f"server listening on {HOST}:{PORT}", flush=True)
+        write_status(listening=True, context_received=False)
         while True:
             conn, addr = s.accept()
             with conn:
                 try:
-                    srv = Server(recv_msg(conn), w, b)
+                    ctx_bytes = recv_msg(conn)
+                    ctx_len = len(ctx_bytes)
+                    srv = Server(ctx_bytes, w, b)
                     print("context received from", addr, flush=True)
+                    write_status(listening=True, context_received=True, context_bytes=ctx_len,
+                                 client=f"{addr[0]}:{addr[1]}", has_secret_key=bool(srv.ctx.has_secret_key()))
                     while True:
                         msg = recv_msg(conn)
                         if not msg:

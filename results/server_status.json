@@ -1,0 +1,9 @@
+{
+  "server_pid": 21672,
+  "updated_at": 1795732407.5797107,
+  "listening": true,
+  "context_received": true,
+  "context_bytes": 35477155,
+  "client": "127.0.0.1:51236",
+  "has_secret_key": false
+}

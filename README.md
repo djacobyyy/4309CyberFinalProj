@@ -72,3 +72,40 @@ TCP demo (20 samples, localhost): works end to end; 13/20 correct (consistent wi
 To capture localhost traffic on Windows, Wireshark needs the Npcap Loopback Adapter (install Npcap with
 loopback support, then capture on "Adapter for loopback traffic capture") and filter on `tcp.port == 5555`.
 The payload will show opaque ciphertext bytes (the first ~35 MB message is the public context).
+
+## Run the UI (Streamlit)
+From PowerShell, in the project root:
+```powershell
+cd C:\Users\djspe\Downloads\CPP\HE-Intrusion-Detection
+C:\Users\djspe\anaconda3\envs\he-ids\python.exe -m pip install -r requirements.txt   # first time only
+C:\Users\djspe\anaconda3\envs\he-ids\python.exe -m streamlit run src\app.py
+```
+Open http://localhost:8501. In the sidebar press **Start server** (launches `src/server.py` on 127.0.0.1:5555; **Stop server**
+only stops a server the app itself started). Pick a number of records and a filter, then **Encrypt & Classify**.
+The app is a real TCP client of `server.py`, so Wireshark on loopback port 5555 sees the traffic. The ~35 MB public
+context is uploaded once per session and the connection is kept open; use **Disconnect session** before running
+`python src\client.py` (the server handles one client at a time).
+
+Optional **Plaintext mode (INSECURE)**: start the plaintext server from the sidebar (`src/server_plain.py`, port 5556),
+and the same records are sent as readable ASCII numbers. Only for comparing captures in Wireshark.
+
+Notes: `results/server_status.json` is written by `server.py` when a public context arrives and reports
+`has_secret_key` (the UI shows it as "Server holds secret key: NO"). If an old `server.py` from before this change is
+still running on 5555, stop it first, otherwise that status line cannot be verified. On Windows, `SO_REUSEADDR`
+lets two servers bind 5555 at once, so check for stray `python server.py` processes if results look odd.
+`python src\test_ui_client.py` is a headless smoke test (starts and stops its own servers).
+
+## Demo script (about 5 minutes, with Wireshark)
+1. Before starting: open Wireshark, capture on "Adapter for loopback traffic capture", filter `tcp.port == 5555 || tcp.port == 5556`.
+2. Open the app, go to **About / How it works** and read the 5 steps in 30 seconds.
+3. Sidebar: click **Start server** (status turns green). Set 10 records, filter "Random", click **Encrypt & Classify**
+   (first run shows "Uploading public keys (35 MB, one time)").
+4. Point at the tiles: attacks detected, accuracy, round-trip time, bytes sent. Point at the table: red "ATTACK" / green "NORMAL" rows,
+   true attack names (neptune, smurf, ...), ✔/✘ column.
+5. Scroll to **What the server sees vs what the client sees**: left = readable values, right = hex gibberish,
+   326 KB vs 976 B, and "Server holds secret key: NO".
+6. Wireshark: right-click a large packet, Follow TCP Stream on port 5555: only scrambled bytes, no feature values.
+7. Switch on **Plaintext mode**, start the plaintext server, click the (warning-labelled) button, then Follow TCP Stream on port 5556:
+   the feature values are readable. This is the contrast to make.
+8. Open **Plain vs Encrypted**: same accuracy and 100% agreement, but about 45 ms vs microseconds and about 343x bigger messages. Say that is the privacy price.
+9. Try filter "A specific attack type" (e.g. neptune or smurf) and "Only normal" to show it works per class. Mention honest limits: simple linear model (~75% accuracy), model weights are not hidden from the server.
