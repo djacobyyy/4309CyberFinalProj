@@ -69,11 +69,6 @@
 .chip.bad { background: var(--bad-soft); color: var(--bad); }
 .chip.good { background: var(--good-soft); color: var(--good); }
 
-/* takeaways */
-.takeaways { display: grid; gap: .5rem; margin-top: .5rem; }
-.take { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
-  border-radius: 8px; padding: .55rem .9rem; font-size: .9rem; color: #1e293b; }
-.take b { color: var(--accent); }
 .legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); margin: .2rem 0 .3rem; }
 .legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
 .chart-title { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: .1rem; }

@@ -337,13 +337,6 @@ with tab_cmp:
                                        "value": [pt_b, ct_b]}),
                          "Bytes (log scale)", ",.0f", log=True), width="stretch")
 
-    st.markdown('<div class="section-title">Takeaways</div>', unsafe_allow_html=True)
-    st.markdown(f"""<div class="takeaways">
-<div class="take"><b>Same answers.</b> Encrypted and plain verdicts agreed on {enc_j['agreement_enc_vs_plain']:.0%} of {n_s} records (largest score difference {enc_j['max_abs_logit_error']:.1e}).</div>
-<div class="take"><b>Not smarter.</b> The model is a simple logistic regression (about {pl_j['accuracy']:.0%} on the harder NSL-KDD test set); encryption protects privacy, not accuracy.</div>
-<div class="take"><b>The price is speed and size.</b> About {enc_ms:.0f} ms per record, and each record grows ~{enc_j['expansion_factor_request']:.0f}x ({pt_b} B to ~{ct_b / 1024:.0f} KB).</div>
-<div class="take"><b>One-time cost.</b> The {enc_j['public_context_bytes'] / 1e6:.0f} MB of public keys is uploaded once per session.</div>
-</div>""", unsafe_allow_html=True)
     with st.expander("Time breakdown per record (encrypted)"):
         st.write(f"Encrypt {enc_j['avg_encrypt_s'] * 1000:.1f} ms (client) + server compute "
                  f"{enc_j['avg_server_compute_s'] * 1000:.1f} ms + decrypt {enc_j['avg_decrypt_s'] * 1000:.1f} ms (client). "
