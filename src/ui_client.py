@@ -1,5 +1,6 @@
 """Client-side logic for the Streamlit UI (no Streamlit imports, so it is testable from a script).
 Acts as the real TCP client of server.py (encrypted, port 5555) or server_plain.py (insecure, port 5556)."""
+import errno
 import json
 import os
 import socket
@@ -67,8 +68,10 @@ def port_listening(port):
         try:
             s.bind((HOST, port))
             return False
-        except OSError:
-            return True
+        except OSError as e:
+            # Only "address in use" means a server holds the port. Other errors (e.g. Windows reserving the
+            # port, WinError 10013) must not grey out the Start button; starting will then report the real error.
+            return e.errno == errno.EADDRINUSE or getattr(e, "winerror", None) == 10048
 
 
 def started_by_app(kind):
