@@ -17,7 +17,8 @@ import streamlit as st
 import ui_client as uc
 from data import ROOT
 
-st.set_page_config(page_title="Encrypted Intrusion Detection", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Encrypted Intrusion Detection", page_icon="🛡️", layout="wide",
+                   initial_sidebar_state="expanded")
 
 ACCENT, PLAIN_C = "#0e7490", "#94a3b8"  # Encrypted = accent, Plain = slate (used by every chart)
 st.markdown(f"<style>{(Path(__file__).parent / 'style.css').read_text(encoding='utf-8')}</style>",
@@ -172,7 +173,7 @@ st.markdown(
     f'<div class="pills">{pill("CKKS · TenSEAL", "accent")}{hero_server}{pill(key_txt)}</div></div>',
     unsafe_allow_html=True)
 
-tab_demo, tab_cmp, tab_about = st.tabs(["Live demo", "Plain vs Encrypted", "How it works"])
+tab_demo, tab_cmp = st.tabs(["Live demo", "Plain vs Encrypted"])
 
 
 def build_table(run):
@@ -341,31 +342,3 @@ with tab_cmp:
         st.write(f"Encrypt {enc_j['avg_encrypt_s'] * 1000:.1f} ms (client) + server compute "
                  f"{enc_j['avg_server_compute_s'] * 1000:.1f} ms + decrypt {enc_j['avg_decrypt_s'] * 1000:.1f} ms (client). "
                  "Source: results/encrypted_vs_plain.json. The plaintext time is timed live by this page.")
-
-# ---------------- about ----------------
-STEPS = [
-    ("Client encrypts", "The 122 numbers describing a connection become a ciphertext under the client's "
-                        "<b>secret key</b>, which never leaves the client."),
-    ("Client sends", "Only the ciphertext (plus public keys that can lock but not unlock) crosses the network. "
-                     "A sniffer sees scrambled bytes; try Wireshark on port 5555."),
-    ("Server computes on ciphertext", "It evaluates <code>score = w · x + b</code> directly on encrypted data. "
-                                      "With no secret key, it learns nothing."),
-    ("Server returns an encrypted score", "The answer is still locked."),
-    ("Client decrypts", "Only the client can open it, apply a sigmoid, and decide: above 50% is ATTACK, "
-                        "otherwise NORMAL."),
-]
-with tab_about:
-    st.markdown('<div class="lead">Homomorphic encryption lets a server do maths on locked data and return a '
-                'locked answer that only the key owner can open, like working through the gloves of a '
-                'glovebox without touching the contents.</div>', unsafe_allow_html=True)
-    st.markdown('<div class="steps">' + "".join(
-        f'<div class="step"><div class="n">{k}</div><div><div class="t">{esc(t)}</div>'
-        f'<div class="d">{d}</div></div></div>' for k, (t, d) in enumerate(STEPS, 1)) + '</div>',
-        unsafe_allow_html=True)
-    st.markdown('<div class="limits"><b>Honest limits.</b> Encryption is slower and ~340x larger. Model weights '
-                'are not secret (we protect the client\'s data, not the model). The classifier is a simple '
-                'linear model with ~75% accuracy on NSL-KDD\'s test set. CKKS is approximate (errors around '
-                '1e-5, which never flipped a verdict in our tests).<br>'
-                '<span style="color:#64748b">Stack: NSL-KDD, scikit-learn, TenSEAL / Microsoft SEAL '
-                '(CKKS, poly modulus 8192, scale 2^40), TCP sockets, Streamlit. Use the Plaintext mode toggle '
-                'to compare traffic in Wireshark.</span></div>', unsafe_allow_html=True)

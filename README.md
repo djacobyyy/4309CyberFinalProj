@@ -97,7 +97,7 @@ lets two servers bind 5555 at once, so check for stray `python server.py` proces
 
 ## Demo script (about 5 minutes, with Wireshark)
 1. Before starting: open Wireshark, capture on "Adapter for loopback traffic capture", filter `tcp.port == 5555 || tcp.port == 5556`.
-2. Open the app, go to **About / How it works** and read the 5 steps in 30 seconds.
+2. Open the app and explain the idea in 30 seconds: the client encrypts, the server computes on ciphertext, only the client decrypts.
 3. Sidebar: click **Start server** (status turns green). Set 10 records, filter "Random", click **Encrypt & Classify**
    (first run shows "Uploading public keys (35 MB, one time)").
 4. Point at the tiles: attacks detected, accuracy, round-trip time, bytes sent. Point at the table: red "ATTACK" / green "NORMAL" rows,

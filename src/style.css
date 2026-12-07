@@ -7,6 +7,9 @@
 [data-testid="stMainBlockContainer"] { padding-top: 2.2rem; max-width: 1200px; }
 [data-testid="stSidebar"][aria-expanded="true"] { width: 15rem !important; min-width: 15rem !important; }
 [data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+/* Sidebar is always open: hide every collapse / expand control */
+[data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarHeader"] button { display: none !important; }
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 1rem; }
 [data-testid="stSidebar"] .stButton button { width: 100%; }
 
